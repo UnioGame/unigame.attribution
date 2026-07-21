@@ -1,0 +1,19 @@
+{
+    "name": "game.attribution.android",
+    "rootNamespace": "UniGame.Attribution.Android",
+    "references": [
+        "GUID:cd668a4235c61b649bbdb771f889ce30"
+    ],
+    "includePlatforms": [
+        "Android",
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

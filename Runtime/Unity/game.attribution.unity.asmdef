@@ -1,0 +1,16 @@
+{
+    "name": "game.attribution.unity",
+    "rootNamespace": "UniGame.Attribution.Unity",
+    "references": [
+        "GUID:cd668a4235c61b649bbdb771f889ce30"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

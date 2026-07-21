@@ -1,0 +1,9 @@
+{
+  "name": "com.unigame.attribution",
+  "author": "UniGame",
+  "displayName": "UniGame Attribution",
+  "description": "Platform-independent attribution pipeline with Unity and Android providers",
+  "unity": "2023.1",
+  "version": "1.0.0",
+  "license": "MIT"
+}
