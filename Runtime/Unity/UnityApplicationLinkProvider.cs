@@ -9,7 +9,7 @@ namespace UniGame.Attribution.Unity
     {
         public const string Id = "unity_application_link";
 
-        private IAttributionLinkReceiver _receiver;
+        private IAttributionSink _sink;
         private bool _subscribed;
 
         public string ProviderId => Id;
@@ -18,8 +18,7 @@ namespace UniGame.Attribution.Unity
             IAttributionSink sink,
             CancellationToken cancellationToken)
         {
-            _receiver = sink as IAttributionLinkReceiver ??
-                throw new ArgumentException("Attribution sink must also receive links.", nameof(sink));
+            _sink = sink ?? throw new ArgumentNullException(nameof(sink));
 
 #if UNITY_ANDROID || UNITY_IOS || UNITY_WEBGL || UNITY_EDITOR
             if (!_subscribed)
@@ -54,25 +53,14 @@ namespace UniGame.Attribution.Unity
                 ? AttributionSignalKind.WebLanding
                 : AttributionSignalKind.LinkOpen;
 
-            _receiver.ReportLink(url, new AttributionLinkContext(
-                Id,
-                kind,
-                ResolvePlatform(),
-                activation,
-                DateTimeOffset.UtcNow.ToUnixTimeSeconds()));
-        }
-
-        private static string ResolvePlatform()
-        {
-#if UNITY_ANDROID
-            return "android";
-#elif UNITY_IOS
-            return "ios";
-#elif UNITY_WEBGL
-            return "web";
-#else
-            return "editor";
-#endif
+            _sink.Report(new AttributionSignal
+            {
+                signalId = Guid.NewGuid().ToString("N"),
+                providerId = Id,
+                kind = kind,
+                receivedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                link = new AttributionLink { url = url, activation = activation },
+            });
         }
     }
 }

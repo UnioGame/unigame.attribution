@@ -8,9 +8,9 @@ Platform-neutral attribution pipeline for install signals, mobile deep links and
 - `game.attribution.unity`: `Application.absoluteURL`, `Application.deepLinkActivated` and PlayerPrefs storage.
 - `game.attribution.android`: Google Play Install Referrer. It is excluded from iOS and WebGL players.
 
-Providers only publish `AttributionSignal` through `IAttributionSink`. Native callbacks, landing pages,
-push notifications and future MMP adapters can submit links through `IAttributionLinkReceiver` without
-adding a platform dependency to consumers.
+Providers publish normalized `AttributionSignal` instances through `IAttributionSink`. Native callbacks,
+landing pages, push notifications and future MMP adapters remain independent providers behind the same
+platform-neutral contract.
 
 The game integration owns analytics and backend metadata synchronization. Raw URLs and click identifier
 values are intentionally excluded from the common analytics channel.
@@ -26,7 +26,7 @@ adb shell am start -W -a android.intent.action.VIEW -d "mtt://open?utm_source=qa
 The production verified App Link is:
 
 ```text
-https://your.domain/google?utm_source=qa&utm_medium=web&utm_campaign=app_link_test
+https://mtt.kontora.games/google?utm_source=qa&utm_medium=web&utm_campaign=app_link_test
 ```
 
 Google Play install attribution must be tested using an Internal Testing build installed from Play.

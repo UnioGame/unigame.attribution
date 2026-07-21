@@ -7,33 +7,34 @@ namespace UniGame.Attribution.Unity
     {
         public const string StorageKey = "mtt.attribution.state.v1";
 
-        public AttributionLoadResult Load()
+        public bool TryLoad(out AttributionEnvelope envelope, out string error)
         {
+            error = string.Empty;
             if (!PlayerPrefs.HasKey(StorageKey))
-                return new AttributionLoadResult(AttributionProviderStatus.Uninitialized, new AttributionEnvelope());
+            {
+                envelope = new AttributionEnvelope();
+                return true;
+            }
 
             try
             {
                 var json = PlayerPrefs.GetString(StorageKey);
-                var envelope = JsonUtility.FromJson<AttributionEnvelope>(json);
+                var header = JsonUtility.FromJson<SchemaHeader>(json);
+                if (header == null || header.schemaVersion != AttributionEnvelope.CurrentSchemaVersion)
+                    return Fail(out envelope, out error, $"Unsupported attribution schema {header?.schemaVersion}.");
+
+                envelope = JsonUtility.FromJson<AttributionEnvelope>(json);
                 if (envelope == null)
-                    return Corrupted("Attribution state is empty or malformed.");
+                    return Fail(out envelope, out error, "Attribution state is empty or malformed.");
 
-                if (envelope.schemaVersion != AttributionState.CurrentSchemaVersion ||
-                    envelope.state == null ||
-                    envelope.state.schemaVersion != AttributionState.CurrentSchemaVersion)
-                {
-                    return new AttributionLoadResult(
-                        AttributionProviderStatus.Unsupported,
-                        envelope,
-                        $"Unsupported attribution schema {envelope.schemaVersion}/{envelope.state?.schemaVersion}.");
-                }
+                if (envelope.state == null)
+                    return Fail(out envelope, out error, "Attribution state is missing.");
 
-                return new AttributionLoadResult(AttributionProviderStatus.Completed, envelope);
+                return true;
             }
             catch (Exception exception)
             {
-                return Corrupted($"Attribution state cannot be restored: {exception.Message}");
+                return Fail(out envelope, out error, $"Attribution state cannot be restored: {exception.Message}");
             }
         }
 
@@ -51,7 +52,20 @@ namespace UniGame.Attribution.Unity
             }
         }
 
-        private static AttributionLoadResult Corrupted(string error) =>
-            new(AttributionProviderStatus.RetryableFailure, null, error);
+        private static bool Fail(
+            out AttributionEnvelope envelope,
+            out string error,
+            string message)
+        {
+            envelope = null;
+            error = message;
+            return false;
+        }
+
+        [Serializable]
+        private sealed class SchemaHeader
+        {
+            public int schemaVersion;
+        }
     }
 }

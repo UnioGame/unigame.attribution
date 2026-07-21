@@ -8,7 +8,6 @@ namespace UniGame.Attribution
         Install = 0,
         LinkOpen = 1,
         WebLanding = 2,
-        DeferredLink = 3,
     }
 
     public enum AttributionProviderStatus
@@ -69,7 +68,6 @@ namespace UniGame.Attribution
         public string signalId = string.Empty;
         public string providerId = string.Empty;
         public AttributionSignalKind kind;
-        public string platform = string.Empty;
         public long receivedAt;
         public AttributionLink link;
         public AttributionCampaign campaign = new();
@@ -78,18 +76,8 @@ namespace UniGame.Attribution
     }
 
     [Serializable]
-    public sealed class AttributionProviderState
-    {
-        public string providerId = string.Empty;
-        public AttributionProviderStatus status;
-    }
-
-    [Serializable]
     public sealed class AttributionState
     {
-        public const int CurrentSchemaVersion = 1;
-
-        public int schemaVersion = CurrentSchemaVersion;
         public AttributionSignal firstTouch;
         public AttributionSignal lastTouch;
         public AttributionSignal installAttribution;
@@ -98,35 +86,11 @@ namespace UniGame.Attribution
     [Serializable]
     public sealed class AttributionEnvelope
     {
-        public int schemaVersion = AttributionState.CurrentSchemaVersion;
-        public long revision;
-        public long syncedRevision;
+        public const int CurrentSchemaVersion = 1;
+
+        public int schemaVersion = CurrentSchemaVersion;
         public AttributionState state = new();
         public List<string> processedSignalIds = new();
-        public List<AttributionProviderState> providers = new();
-    }
-
-    public readonly struct AttributionLinkContext
-    {
-        public AttributionLinkContext(
-            string providerId,
-            AttributionSignalKind kind,
-            string platform,
-            string activation,
-            long receivedAt)
-        {
-            ProviderId = providerId;
-            Kind = kind;
-            Platform = platform;
-            Activation = activation;
-            ReceivedAt = receivedAt;
-        }
-
-        public string ProviderId { get; }
-        public AttributionSignalKind Kind { get; }
-        public string Platform { get; }
-        public string Activation { get; }
-        public long ReceivedAt { get; }
     }
 
     public readonly struct AttributionProviderResult
@@ -141,17 +105,4 @@ namespace UniGame.Attribution
         public string Error { get; }
     }
 
-    public readonly struct AttributionLoadResult
-    {
-        public AttributionLoadResult(AttributionProviderStatus status, AttributionEnvelope envelope, string error = "")
-        {
-            Status = status;
-            Envelope = envelope;
-            Error = error ?? string.Empty;
-        }
-
-        public AttributionProviderStatus Status { get; }
-        public AttributionEnvelope Envelope { get; }
-        public string Error { get; }
-    }
 }

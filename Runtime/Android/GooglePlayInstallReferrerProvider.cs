@@ -33,7 +33,6 @@ namespace UniGame.Attribution.Android
                 signalId = BuildSignalId(data),
                 providerId = Id,
                 kind = AttributionSignalKind.Install,
-                platform = "android",
                 receivedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
                 providerParameters = new List<AttributionParameter>
                 {
