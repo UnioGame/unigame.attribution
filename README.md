@@ -26,7 +26,7 @@ adb shell am start -W -a android.intent.action.VIEW -d "mtt://open?utm_source=qa
 The production verified App Link is:
 
 ```text
-https://mtt.kontora.games/google?utm_source=qa&utm_medium=web&utm_campaign=app_link_test
+https://your.domain/google?utm_source=qa&utm_medium=web&utm_campaign=app_link_test
 ```
 
 Google Play install attribution must be tested using an Internal Testing build installed from Play.
