@@ -30,7 +30,7 @@ namespace UniGame.Attribution
         public string term = string.Empty;
         public string content = string.Empty;
 
-        public bool HasValues =>
+        public bool HasValues() =>
             !string.IsNullOrWhiteSpace(source) ||
             !string.IsNullOrWhiteSpace(medium) ||
             !string.IsNullOrWhiteSpace(campaign) ||
@@ -39,20 +39,6 @@ namespace UniGame.Attribution
             !string.IsNullOrWhiteSpace(creativeId) ||
             !string.IsNullOrWhiteSpace(term) ||
             !string.IsNullOrWhiteSpace(content);
-    }
-
-    [Serializable]
-    public sealed class AttributionClickIdentifier
-    {
-        public string type = string.Empty;
-        public string value = string.Empty;
-    }
-
-    [Serializable]
-    public sealed class AttributionParameter
-    {
-        public string key = string.Empty;
-        public string value = string.Empty;
     }
 
     [Serializable]
@@ -71,8 +57,8 @@ namespace UniGame.Attribution
         public long receivedAt;
         public AttributionLink link;
         public AttributionCampaign campaign = new();
-        public List<AttributionClickIdentifier> clickIdentifiers = new();
-        public List<AttributionParameter> providerParameters = new();
+        public Dictionary<string, string> clickIdentifiers = new();
+        public Dictionary<string, string> providerParameters = new();
     }
 
     [Serializable]

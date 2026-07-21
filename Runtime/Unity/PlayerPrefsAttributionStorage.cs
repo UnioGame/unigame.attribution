@@ -2,6 +2,7 @@ namespace UniGame.Attribution.Unity
 {
     using System;
     using global::UnityEngine;
+    using Newtonsoft.Json;
 
     public sealed class PlayerPrefsAttributionStorage : IAttributionStorage
     {
@@ -19,11 +20,11 @@ namespace UniGame.Attribution.Unity
             try
             {
                 var json = PlayerPrefs.GetString(StorageKey);
-                var header = JsonUtility.FromJson<SchemaHeader>(json);
+                var header = JsonConvert.DeserializeObject<SchemaHeader>(json);
                 if (header == null || header.schemaVersion != AttributionEnvelope.CurrentSchemaVersion)
                     return Fail(out envelope, out error, $"Unsupported attribution schema {header?.schemaVersion}.");
 
-                envelope = JsonUtility.FromJson<AttributionEnvelope>(json);
+                envelope = JsonConvert.DeserializeObject<AttributionEnvelope>(json);
                 if (envelope == null)
                     return Fail(out envelope, out error, "Attribution state is empty or malformed.");
 
@@ -42,7 +43,7 @@ namespace UniGame.Attribution.Unity
         {
             try
             {
-                PlayerPrefs.SetString(StorageKey, JsonUtility.ToJson(envelope));
+                PlayerPrefs.SetString(StorageKey, JsonConvert.SerializeObject(envelope));
                 PlayerPrefs.Save();
                 return true;
             }

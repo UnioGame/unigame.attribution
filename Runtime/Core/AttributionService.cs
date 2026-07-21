@@ -56,10 +56,16 @@ namespace UniGame.Attribution
             if (signal.receivedAt <= 0)
                 signal.receivedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
-            if (_envelope.state.firstTouch == null && AttributionLinkParser.IsNonOrganic(signal))
+            var isTouch = signal.kind == AttributionSignalKind.LinkOpen ||
+                          signal.kind == AttributionSignalKind.WebLanding;
+            var isFirstTouch = isTouch && _envelope.state.firstTouch == null &&
+                               AttributionLinkParser.IsNonOrganic(signal);
+            if (isFirstTouch)
                 _envelope.state.firstTouch = signal;
 
-            _envelope.state.lastTouch = signal;
+            if (isTouch && !isFirstTouch)
+                _envelope.state.lastTouch = signal;
+
             if (signal.kind == AttributionSignalKind.Install && _envelope.state.installAttribution == null)
                 _envelope.state.installAttribution = signal;
 

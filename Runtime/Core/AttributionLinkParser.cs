@@ -28,8 +28,8 @@ namespace UniGame.Attribution
             }
 
             signal.campaign ??= new AttributionCampaign();
-            signal.clickIdentifiers ??= new List<AttributionClickIdentifier>();
-            signal.providerParameters ??= new List<AttributionParameter>();
+            signal.clickIdentifiers ??= new Dictionary<string, string>();
+            signal.providerParameters ??= new Dictionary<string, string>();
 
             if (signal.link == null || string.IsNullOrWhiteSpace(signal.link.url))
                 return NormalizeCollections(signal, out error);
@@ -62,7 +62,7 @@ namespace UniGame.Attribution
                 return;
 
             signal.campaign ??= new AttributionCampaign();
-            signal.clickIdentifiers ??= new List<AttributionClickIdentifier>();
+            signal.clickIdentifiers ??= new Dictionary<string, string>();
             var query = ParseQuery(rawQuery);
             ApplyCampaign(query, signal.campaign);
             ApplyClickIdentifiers(query, signal.clickIdentifiers);
@@ -77,7 +77,7 @@ namespace UniGame.Attribution
                 return true;
 
             var campaign = signal.campaign;
-            if (campaign == null || !campaign.HasValues)
+            if (campaign == null || !campaign.HasValues())
                 return false;
 
             return !string.Equals(campaign.medium, "organic", StringComparison.OrdinalIgnoreCase) &&
@@ -122,24 +122,15 @@ namespace UniGame.Attribution
 
         private static void ApplyClickIdentifiers(
             IReadOnlyDictionary<string, string> values,
-            ICollection<AttributionClickIdentifier> identifiers)
+            IDictionary<string, string> identifiers)
         {
             foreach (var key in ClickKeys)
             {
                 if (!values.TryGetValue(key, out var value) || string.IsNullOrWhiteSpace(value))
                     continue;
 
-                var exists = false;
-                foreach (var identifier in identifiers)
-                {
-                    if (!string.Equals(identifier.type, key, StringComparison.OrdinalIgnoreCase))
-                        continue;
-                    exists = true;
-                    break;
-                }
-
-                if (!exists)
-                    identifiers.Add(new AttributionClickIdentifier { type = key, value = value });
+                if (!identifiers.ContainsKey(key))
+                    identifiers[key] = value;
             }
         }
 
@@ -171,19 +162,23 @@ namespace UniGame.Attribution
                 return false;
             }
 
-            foreach (var parameter in signal.providerParameters)
-            {
-                parameter.key = Limit(parameter.key);
-                parameter.value = Limit(parameter.value);
-            }
-
-            foreach (var identifier in signal.clickIdentifiers)
-            {
-                identifier.type = Limit(identifier.type);
-                identifier.value = Limit(identifier.value);
-            }
+            signal.providerParameters = NormalizeMap(signal.providerParameters);
+            signal.clickIdentifiers = NormalizeMap(signal.clickIdentifiers);
 
             return true;
+        }
+
+        private static Dictionary<string, string> NormalizeMap(IReadOnlyDictionary<string, string> values)
+        {
+            var normalized = new Dictionary<string, string>(values.Count, StringComparer.OrdinalIgnoreCase);
+            foreach (var value in values)
+            {
+                var key = Limit(value.Key);
+                if (!string.IsNullOrWhiteSpace(key) && !normalized.ContainsKey(key))
+                    normalized[key] = Limit(value.Value);
+            }
+
+            return normalized;
         }
 
         private static string Get(IReadOnlyDictionary<string, string> values, string key, string fallback) =>

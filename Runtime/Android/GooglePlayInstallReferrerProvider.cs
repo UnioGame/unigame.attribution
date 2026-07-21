@@ -34,17 +34,17 @@ namespace UniGame.Attribution.Android
                 providerId = Id,
                 kind = AttributionSignalKind.Install,
                 receivedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-                providerParameters = new List<AttributionParameter>
+                providerParameters = new Dictionary<string, string>
                 {
-                    Parameter("google_play.click_timestamp", data.ClickTimestampSeconds),
-                    Parameter("google_play.install_timestamp", data.InstallTimestampSeconds),
-                    new() { key = "google_play.install_version", value = data.InstallVersion ?? string.Empty },
-                    new() { key = "google_play.instant", value = data.IsInstant ? "true" : "false" },
+                    ["google_play.click_timestamp"] = Value(data.ClickTimestampSeconds),
+                    ["google_play.install_timestamp"] = Value(data.InstallTimestampSeconds),
+                    ["google_play.install_version"] = data.InstallVersion ?? string.Empty,
+                    ["google_play.instant"] = data.IsInstant ? "true" : "false",
                 },
             };
 
             AttributionLinkParser.ApplyReferrerQuery(data.Referrer, signal);
-            if (!signal.campaign.HasValues && signal.clickIdentifiers.Count == 0)
+            if (!signal.campaign.HasValues() && signal.clickIdentifiers.Count == 0)
             {
                 signal.campaign.source = "google_play";
                 signal.campaign.medium = "organic";
@@ -68,13 +68,9 @@ namespace UniGame.Attribution.Android
         private static string BuildSignalId(InstallReferrerData data) =>
             $"google-play-install:{data.InstallTimestampSeconds}:{data.InstallVersion}";
 
-        private static AttributionParameter Parameter(string key, long value) => new()
-        {
-            key = key,
-            value = value.ToString(CultureInfo.InvariantCulture),
-        };
+        private static string Value(long value) => value.ToString(CultureInfo.InvariantCulture);
 
         private static bool HasClickId(AttributionSignal signal, string type) =>
-            signal.clickIdentifiers.Exists(x => string.Equals(x.type, type, StringComparison.OrdinalIgnoreCase));
+            signal.clickIdentifiers.ContainsKey(type);
     }
 }
