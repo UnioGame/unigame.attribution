@@ -84,13 +84,30 @@ namespace UniGame.Attribution
                 return;
 
             var local = _envelope.state;
-            local.firstTouch = remote.firstTouch ?? local.firstTouch;
-            local.installAttribution = remote.installAttribution ?? local.installAttribution;
-            if (remote.lastTouch != null &&
-                (local.lastTouch == null || remote.lastTouch.receivedAt > local.lastTouch.receivedAt))
-                local.lastTouch = remote.lastTouch;
+            var changed = false;
+            if (remote.firstTouch != null && !AreEqual(local.firstTouch, remote.firstTouch))
+            {
+                local.firstTouch = remote.firstTouch;
+                changed = true;
+            }
 
-            Persist();
+            if (remote.installAttribution != null &&
+                !AreEqual(local.installAttribution, remote.installAttribution))
+            {
+                local.installAttribution = remote.installAttribution;
+                changed = true;
+            }
+
+            if (remote.lastTouch != null &&
+                (local.lastTouch == null || remote.lastTouch.receivedAt > local.lastTouch.receivedAt) &&
+                !AreEqual(local.lastTouch, remote.lastTouch))
+            {
+                local.lastTouch = remote.lastTouch;
+                changed = true;
+            }
+
+            if (changed && Persist())
+                StateChanged?.Invoke(local);
         }
 
         private bool Persist()
@@ -108,6 +125,68 @@ namespace UniGame.Attribution
             _envelope.processedSignalIds.Add(signalId);
             if (_envelope.processedSignalIds.Count > MaxProcessedSignals)
                 _envelope.processedSignalIds.RemoveAt(0);
+        }
+
+        private static bool AreEqual(AttributionSignal left, AttributionSignal right)
+        {
+            if (ReferenceEquals(left, right))
+                return true;
+            if (left == null || right == null)
+                return false;
+
+            return left.signalId == right.signalId &&
+                   left.providerId == right.providerId &&
+                   left.kind == right.kind &&
+                   left.receivedAt == right.receivedAt &&
+                   AreEqual(left.link, right.link) &&
+                   AreEqual(left.campaign, right.campaign) &&
+                   AreEqual(left.clickIdentifiers, right.clickIdentifiers) &&
+                   AreEqual(left.providerParameters, right.providerParameters);
+        }
+
+        private static bool AreEqual(AttributionLink left, AttributionLink right)
+        {
+            if (ReferenceEquals(left, right))
+                return true;
+            if (left == null || right == null)
+                return false;
+
+            return left.url == right.url && left.activation == right.activation;
+        }
+
+        private static bool AreEqual(AttributionCampaign left, AttributionCampaign right)
+        {
+            if (ReferenceEquals(left, right))
+                return true;
+            if (left == null || right == null)
+                return false;
+
+            return left.source == right.source &&
+                   left.medium == right.medium &&
+                   left.campaign == right.campaign &&
+                   left.campaignId == right.campaignId &&
+                   left.adGroupId == right.adGroupId &&
+                   left.creativeId == right.creativeId &&
+                   left.term == right.term &&
+                   left.content == right.content;
+        }
+
+        private static bool AreEqual(
+            Dictionary<string, string> left,
+            Dictionary<string, string> right)
+        {
+            if (ReferenceEquals(left, right))
+                return true;
+            if (left == null || right == null || left.Count != right.Count)
+                return false;
+
+            foreach (var entry in left)
+            {
+                if (!right.TryGetValue(entry.Key, out var value) || value != entry.Value)
+                    return false;
+            }
+
+            return true;
         }
 
         private sealed class NullDiagnostics : IAttributionDiagnostics
